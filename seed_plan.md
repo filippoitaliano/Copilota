@@ -31,6 +31,11 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Per **ogni nuova richiesta di pianificazione**, chiedere esplicitamente all’utente se:
   - Vuole **mantenere la retrocompatibilità** con comportamento/contratti esistenti.
   - Oppure accetta/ricerca un approccio **“puro”**, che può rompere compatibilità o ignorare il legacy.
+- Salvare sempre il piano finale come file Markdown dentro una cartella `plans`.
+- Se il piano riguarda un singolo progetto della soluzione, salvare il file nella cartella `plans` nella root di quel progetto.
+- Se il piano attraversa più progetti della soluzione, salvare il file nella cartella `plans` nella root del repository.
+- Se la cartella `plans` non esiste nella root scelta, crearla.
+- Usare un nome file molto corto ma indicativo, con prefisso temporale minimale per mantenere l'ordinamento cronologico. Formato: `YYYYMMDD-HHMM_nome-breve.md`.
 - Memorizzare la scelta per il piano corrente e:
   - Se è richiesta retrocompatibilità:
     - I planner (Simple/Complex/Architectural) devono includere nel piano:
@@ -51,6 +56,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Output atteso:**
 - Piano strutturato con:
+  - Path del file salvato in `plans`.
   - Contesto e obiettivo.
   - Strategia generale.
   - Step numerati (con descrizione, file/aree coinvolte, Definition of Done).
