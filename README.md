@@ -16,6 +16,76 @@ Questo repository contiene il contenuto da copiare dentro `%USERPROFILE%\\.copil
 
 Gli altri agent sono subagent nascosti per ridurre rumore nel picker e mantenere l'orchestrazione coerente con la specifica.
 
+## Mappa degli agent
+
+Il diagramma seguente mostra i quattro agent visibili nel picker e i subagent che ciascuno coordina.
+
+```mermaid
+flowchart TD
+  subgraph Picker["Agenti visibili nel picker"]
+    plan["plan-maker"]
+    impl["implementation-orchestrator"]
+    test["test-orchestrator"]
+    review["pr-reviewer"]
+  end
+
+  subgraph Hidden["Subagent nascosti"]
+    subgraph PlanGroup["Pianificazione"]
+      bugfix["bugfix-plan-maker"]
+      simple["simple-delivery-plan-maker"]
+      complex["complex-delivery-plan-maker"]
+      arch["architectural-delivery-plan-maker"]
+      explore["exploration-plan-maker"]
+      poc["technical-proof-of-concept-plan-maker"]
+      plan_critic["planning-devils-advocate"]
+    end
+
+    subgraph ImplGroup["Implementazione"]
+      frontend["react-typescript-frontend-developer"]
+      backend["dotnet-csharp-backend-developer"]
+      rest["rest-developer"]
+      infra["infrastructure-orchestrator"]
+      dev_critic["development-devils-advocate"]
+    end
+
+    subgraph TestGroup["Testing"]
+      test_critic["test-devils-advocate"]
+    end
+
+    subgraph ReviewGroup["Review"]
+      pm["product-manager"]
+      tech["tech-lead"]
+      domain["developer-domain-expert"]
+      standards["coding-standards-reviewer"]
+      logic["logical-implementation-reviewer"]
+      review_critic["review-devils-advocate"]
+    end
+  end
+
+  plan --> bugfix
+  plan --> simple
+  plan --> complex
+  plan --> arch
+  plan --> explore
+  plan --> poc
+  plan --> plan_critic
+
+  impl --> frontend
+  impl --> backend
+  impl --> rest
+  impl --> infra
+  impl --> dev_critic
+
+  test --> test_critic
+
+  review --> pm
+  review --> tech
+  review --> domain
+  review --> standards
+  review --> logic
+  review --> review_critic
+```
+
 ## Installazione
 
 1. Copia il contenuto della cartella corrente dentro `%USERPROFILE%\\.copilot`.
