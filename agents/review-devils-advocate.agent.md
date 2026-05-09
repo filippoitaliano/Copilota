@@ -1,6 +1,6 @@
 ---
 description: "Use when: challenge review conclusions, question severity and assumptions, find missed risks in a PR review, review devil's advocate."
-tools: [read, search]
+tools: [read, search, web]
 agents: []
 user-invocable: false
 ---

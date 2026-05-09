@@ -26,13 +26,16 @@ Gli altri agent sono subagent nascosti per ridurre rumore nel picker e mantenere
 
 - Il sistema e costruito in modo agent-centrico: le policy principali sono incorporate nei singoli agent.
 - I quattro agent responsabili coordinano planner, developer, reviewer e devil's advocate secondo la specifica in `seed_plan.md`.
+- I bug, gli stack trace, le compile failure e i problemi riproducibili passano dal canale dedicato `bugfix-plan-maker`, nascosto nel picker e orchestrato dal `plan-maker`.
 - Nessun agente esegue `git commit` o `git push`; possono solo suggerire messaggi di commit o branch.
+- I tool avanzati dell'IDE sono descritti in modo condizionale: si usano solo se il runtime li espone davvero e l'ambiente lo consente, altrimenti si fa fallback ai tool standard del workspace.
 
 ## Albero sintetico
 
 ```text
 agents/
   architectural-delivery-plan-maker.agent.md
+  bugfix-plan-maker.agent.md
   coding-standards-reviewer.agent.md
   complex-delivery-plan-maker.agent.md
   developer-domain-expert.agent.md

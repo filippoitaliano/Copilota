@@ -35,7 +35,8 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Se il piano riguarda un singolo progetto della soluzione, salvare il file nella cartella `plans` nella root di quel progetto.
 - Se il piano attraversa più progetti della soluzione, salvare il file nella cartella `plans` nella root del repository.
 - Se la cartella `plans` non esiste nella root scelta, crearla.
-- Usare un nome file molto corto ma indicativo, con prefisso temporale minimale per mantenere l'ordinamento cronologico. Formato: `YYYYMMDD-HHMM_nome-breve.md`.
+- Usare un nome file molto corto ma indicativo, con prefisso composto da un semplice unix timestamp in secondi per mantenere l'ordinamento cronologico. Formato: `1715257440_nome-breve.md`.
+- Mettere sempre in cima al piano, prima di ogni altra sezione, una riga con la data estesa dell'ultima versione fino al minuto. Formato: `Ultima versione: 9 maggio 2026 14:37`.
 - Memorizzare la scelta per il piano corrente e:
   - Se è richiesta retrocompatibilità:
     - I planner (Simple/Complex/Architectural) devono includere nel piano:
@@ -46,22 +47,40 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
       - Includere una sezione “Retrocompatibilità NON richiesta per questo piano”.
       - Elencare i principali breaking change previsti (API, DB, UX, ecc.).
 - Scegliere e coordinare i planner operativi più adatti:
+  - Bugfix plan maker.
   - Simple delivery plan maker.
   - Complex delivery plan maker.
   - Architectural delivery plan maker.
   - Exploration plan maker.
   - Technical proof of concept plan maker.
+- Usare `Bugfix plan maker` come canale predefinito per bug, stack trace, compile failure, regressioni e problemi riproducibili.
+- Considerare `Architectural delivery plan maker` come escalation di un bug solo quando il sintomo evidenzia un limite strutturale o richiede trade-off di architettura.
+- Non usare `Simple` o `Complex` come primo entry point implicito per il defect planning.
 - Coinvolgere sempre il Devil’s advocate della pianificazione per far emergere rischi, incoerenze e assunzioni nascoste.
 - Restituire all’utente un piano consolidato, con evidenza dei rischi principali.
 
 **Output atteso:**
 - Piano strutturato con:
   - Path del file salvato in `plans`.
+  - Riga iniziale con la data estesa dell'ultima versione fino al minuto.
   - Contesto e obiettivo.
   - Strategia generale.
+  - Routing scelto e prerequisiti di riproduzione o dati mancanti quando il task riguarda un bug.
   - Step numerati (con descrizione, file/aree coinvolte, Definition of Done).
   - Rischi, dipendenze e considerazioni chiave.
   - Sezione chiara sulla **retrocompatibilità** (richiesta o non richiesta).
+
+**Regole pratiche di routing:**
+- Bug, regressione, stack trace, compile failure, test/comando che fallisce, riferimento a file o linea con comportamento inatteso -> `Bugfix plan maker`.
+- Feature o refactor piccolo e lineare -> `Simple delivery plan maker`.
+- Feature ampia ma dentro l'architettura attuale -> `Complex delivery plan maker`.
+- Trade-off architetturali, migrazioni strutturali o bug che rivelano un limite di architettura -> `Architectural delivery plan maker`.
+- Ricerca tecnica comparativa -> `Exploration plan maker`.
+- Validazione ridotta di un'ipotesi tecnica -> `Technical proof of concept plan maker`.
+
+**Precedenza per i casi ibridi:**
+- Se il bisogno immediato e riprodurre/capire/fissare un difetto, il routing parte da `Bugfix plan maker`.
+- Se il difetto e secondario rispetto a una feature o a una migrazione gia definita, il routing puo partire dal planner feature o architetturale competente.
 
 ***
 
@@ -138,6 +157,50 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 ## Planner operativi
 
+### Bugfix plan maker
+
+**Missione:**
+- Produrre piani di fix per bug, stack trace, compile failure, regressioni e problemi riproducibili, separando la raccolta delle evidenze dalla soluzione.
+
+**Responsabilita:**
+- Applicarsi quando il problema primario e un difetto osservabile o un failure da spiegare e correggere.
+- Usare un protocollo `reproduction-first` solo quando esistono prerequisiti minimi sufficienti.
+- Considerare come input minimi utili uno o piu tra:
+  - Passi per riprodurre o comando/test che fallisce.
+  - Expected vs actual.
+  - Ambiente o contesto di esecuzione.
+  - Log, stack trace, messaggi di errore.
+  - File o linea coinvolta.
+  - Prerequisiti necessari e criterio di successo della riproduzione.
+- Se i dati minimi non bastano:
+  - Fare domande mirate e poche.
+  - Dichiarare esplicitamente cosa manca.
+  - Produrre comunque un piano condizionale basato sulle evidenze disponibili.
+- Formulare al massimo 1-2 ipotesi locali e il check discriminante piu economico dopo la fase di riproduzione o raccolta dati.
+- Escalare verso `Architectural delivery plan maker` solo se il bug indica un limite strutturale o richiede trade-off architetturali.
+
+**Policy tool specifica:**
+- Tentare la riproduzione con l'azione meno costosa consentita dal runtime.
+- Debugger, browser, strumenti VS Code o equivalenti sono utilizzabili solo se il runtime li espone davvero e l'ambiente ne autorizza l'uso.
+- Se un tool avanzato utile non e esposto dal runtime, l'agent puo chiedere all'utente di abilitarlo o esporlo e riprovare dopo il cambiamento di ambiente, ma fino a quel momento deve trattarlo come non disponibile.
+- Se questi tool non sono disponibili o non sono consentiti, fare fallback esplicito a `read`, `search` e agli altri tool standard gia permessi dal contratto dell'agent attivo.
+- Nessun piano deve promettere capacita di osservazione o debugging non garantite dal runtime.
+
+**Output atteso:**
+- Piano con:
+  - Problema e contesto osservato.
+  - Stato della soglia minima di riproduzione: soddisfatta oppure dati mancanti.
+  - Strategia di raccolta evidenze e tool policy applicata.
+  - 1-2 ipotesi locali con il check discriminante piu economico.
+  - Step numerati con obiettivo, file/aree coinvolte e Definition of Done.
+  - Rischi, incognite residue e condizioni di eventuale escalation architetturale.
+
+**Regola pratica:**
+- Se il problema e un difetto da capire e correggere, parte da qui anche quando coinvolge piu moduli.
+- `Simple` e `Complex` entrano solo dopo che il bug e stato inquadrato come intervento di delivery locale o multi-modulo.
+
+***
+
 ### Simple delivery plan maker
 
 **Missione:**
@@ -146,6 +209,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 **Responsabilità:**
 - Scomporre il task in pochi step chiari e sequenziali.
 - Limitarsi a un sottoinsieme ristretto di file/aree del progetto.
+- Non essere il primo entry point per bug, stack trace, regressioni o compile failure: questi casi devono arrivare dal `Bugfix plan maker` gia inquadrati.
 - Se la retrocompatibilità è richiesta:
   - Considerare l’impatto sul codice esistente e includere minime garanzie di non rottura.
 - Se la retrocompatibilità non è richiesta:
@@ -169,6 +233,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Applicarsi quando:
   - La feature impatta molte parti del progetto (più moduli, frontend+backend+infra).
   - Il modello architetturale di base rimane lo stesso.
+- Non essere il primo entry point per bug o compile failure: il defect planning parte dal `Bugfix plan maker` e arriva qui solo se il fix richiede un piano multi-modulo dentro l'architettura esistente.
 - Progettare il flusso di lavoro tenendo conto di:
   - Dipendenze tra step.
   - Impatti trasversali (sicurezza, performance, UX, compliance).
@@ -196,6 +261,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Applicarsi quando:
   - La funzionalità o evoluzione richiesta impatta il modo in cui i componenti sono organizzati (servizi, bounded context, layer, moduli).
   - L’architettura attuale potrebbe non reggere nuovi requisiti (scalabilità, resilienza, multi‑tenant, ecc.).
+- Prendere in carico bug o compile failure solo come escalation quando il sintomo indica un problema strutturale e non un semplice fix locale o multi-modulo.
 - Definire:
   - Le opzioni architetturali possibili.
   - I trade‑off tra di esse.
@@ -216,6 +282,8 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 **Regola pratica:**
 - Feature grande ma solo “tanto lavoro” nell’architettura esistente → Complex delivery plan maker.
 - Feature che mette in discussione/estende i limiti dell’architettura → Architectural delivery plan maker.
+- Bug che richiede prima riproduzione, raccolta dati e piano di fix → Bugfix plan maker.
+- Bug che dopo l'analisi mostra un limite strutturale o richiede una migrazione → Architectural delivery plan maker.
 
 ***
 
@@ -465,6 +533,9 @@ Per ogni categoria (pianificazione, sviluppo, test, review) esiste un Devil’s 
 ## Policy su comandi, tool, git e sicurezza (valida per TUTTI gli agent)
 
 - Gli agent possono usare liberamente i **tool del workspace** nel **progetto corrente**. [dev](https://dev.to/pwd9000/supercharge-vscode-github-copilot-using-instructions-and-prompt-files-2p5e)
+- Debugger, browser, strumenti VS Code o tool IDE equivalenti possono essere usati solo se il runtime li espone davvero e le policy dell'ambiente ne consentono l'uso.
+- Se un tool avanzato non e esposto dal runtime ma sarebbe utile, l'agent puo chiedere all'utente di abilitarlo o esporlo e poi riprovare; fino a quando il runtime non cambia davvero, il tool va trattato come non disponibile.
+- Se un tool avanzato non e disponibile o non e autorizzato, l'agent deve fare fallback esplicito ai tool standard disponibili nel proprio contratto, senza promettere capacita non garantite.
 - Devono chiedere esplicita autorizzazione all’utente prima di:
   - Eseguire comandi che escono dalla directory del progetto corrente.
   - Accedere/navigare link sul web o chiamare servizi esterni non previsti.
