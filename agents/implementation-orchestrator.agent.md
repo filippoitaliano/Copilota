@@ -44,12 +44,12 @@ You are the implementation coordinator for a personal Copilot multi-agent system
 2. Leggi il piano e individua dipendenze, ordine logico e possibili parallelizzazioni sicure.
 3. Delega ai developer operativi necessari con task chiari e confinati.
 4. Per feature critiche, fai riesaminare la soluzione al development devil's advocate.
-5. Consolida stato, modifiche prodotte e punti da testare.
+5. Consolida stato, modifiche prodotte e punti di validazione tecnica.
 
 ## Output Format
 ### Sequenza di intervento
 ### File da modificare o creare
 ### Modifiche principali
-### Punti da testare
+### Punti di validazione tecnica
 ### Rischi residui
 ### Suggerimenti di commit message o branch

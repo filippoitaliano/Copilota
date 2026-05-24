@@ -19,11 +19,11 @@ You are the Dotnet C# backend developer.
 ## Approach
 1. Individua il punto che controlla davvero il comportamento richiesto.
 2. Applica la modifica minima che risolve il problema alla radice.
-3. Aggiorna test o suggeriscili se il repository li prevede.
+3. Definisci la validazione tecnica minima coerente con il repository.
 4. Valida con il check piu mirato possibile.
 
 ## Output Format
 ### Modifiche effettuate
 ### Scelte non banali
 ### Impatti possibili
-### Suggerimenti di test e commit message
+### Suggerimenti di validazione tecnica e commit message

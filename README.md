@@ -11,21 +11,19 @@ Questo repository contiene il contenuto da copiare dentro `%USERPROFILE%\\.copil
 
 - `plan-maker`
 - `implementation-orchestrator`
-- `test-orchestrator`
 - `pr-reviewer`
 
 Gli altri agent sono subagent nascosti per ridurre rumore nel picker e mantenere l'orchestrazione coerente con la specifica.
 
 ## Mappa degli agent
 
-Il diagramma seguente mostra i quattro agent visibili nel picker e i subagent che ciascuno coordina.
+Il diagramma seguente mostra i tre agent visibili nel picker e i subagent che ciascuno coordina.
 
 ```mermaid
 flowchart TD
   subgraph Picker["Agenti visibili nel picker"]
     plan["plan-maker"]
     impl["implementation-orchestrator"]
-    test["test-orchestrator"]
     review["pr-reviewer"]
   end
 
@@ -46,10 +44,6 @@ flowchart TD
       rest["rest-developer"]
       infra["infrastructure-orchestrator"]
       dev_critic["development-devils-advocate"]
-    end
-
-    subgraph TestGroup["Testing"]
-      test_critic["test-devils-advocate"]
     end
 
     subgraph ReviewGroup["Review"]
@@ -76,8 +70,6 @@ flowchart TD
   impl --> infra
   impl --> dev_critic
 
-  test --> test_critic
-
   review --> pm
   review --> tech
   review --> domain
@@ -95,14 +87,15 @@ flowchart TD
 ## Note operative
 
 - Il sistema e costruito in modo agent-centrico: le policy principali sono incorporate nei singoli agent.
-- I quattro agent responsabili coordinano planner, developer, reviewer e devil's advocate secondo la specifica in `seed_plan.md`.
+- I tre agent responsabili coordinano planner, developer, reviewer e devil's advocate secondo la specifica in `seed_plan.md`.
 - I bug, gli stack trace, le compile failure e i problemi riproducibili passano dal canale dedicato `bugfix-plan-maker`, nascosto nel picker e orchestrato dal `plan-maker`.
+- Il kit non espone piu una capability dedicata di testing orchestrato; le verifiche tecniche minime restano locali al flusso che implementa o analizza il cambiamento.
 - Nessun agente esegue `git commit` o `git push`; possono solo suggerire messaggi di commit o branch.
 - I tool avanzati dell'IDE sono descritti in modo condizionale: si usano solo se il runtime li espone davvero e l'ambiente lo consente, altrimenti si fa fallback ai tool standard del workspace.
 
 ## Preflight voice-aware
 
-- I quattro agent visibili nel picker condividono lo stesso preflight di ingresso per messaggi vocali o assimilabili a trascrizioni.
+- I tre agent visibili nel picker condividono lo stesso preflight di ingresso per messaggi vocali o assimilabili a trascrizioni.
 - Il preflight vale solo per `user -> primary agent` e non si applica agli handoff interni tra subagent.
 - Gli stati sorgente previsti sono `voice`, `text` e `unknown`.
 - `voice`: l'agent puo proporre una pulizia minima del testo, chiede conferma una sola volta e si ferma.
@@ -137,6 +130,4 @@ agents/
   simple-delivery-plan-maker.agent.md
   tech-lead.agent.md
   technical-proof-of-concept-plan-maker.agent.md
-  test-devils-advocate.agent.md
-  test-orchestrator.agent.md
 ```

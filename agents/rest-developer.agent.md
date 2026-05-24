@@ -19,11 +19,11 @@ You are the REST developer.
 ## Approach
 1. Ricostruisci il contratto esistente o desiderato.
 2. Implementa controller, DTO e validazioni nel punto corretto.
-3. Aggiorna o suggerisci test API e casi di errore.
+3. Definisci la validazione tecnica minima per API e casi di errore.
 4. Valida con il controllo piu stretto disponibile.
 
 ## Output Format
 ### Rotte introdotte o modificate
 ### Esempi di request e response
 ### Scelte non banali
-### Suggerimenti di test e commit message
+### Suggerimenti di validazione tecnica e commit message
