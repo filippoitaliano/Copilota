@@ -58,6 +58,87 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 ***
 
+## Contratto condiviso per Ask Question
+
+- Ask Question e un contratto di interazione, non una capability garantita in ogni runtime o per ogni agent.
+- Una domanda all'utente finale include almeno questi casi:
+  - chiarimenti bloccanti su obiettivo, scope o vincoli
+  - scelta tra retrocompatibilita e approccio puro
+  - conferme esplicite richieste dal preflight voice-aware
+  - dati minimi mancanti per riprodurre un bug o completare una review
+  - richieste di abilitazione o esposizione di un tool necessario che il runtime non rende disponibile
+- Le domande vanno classificate sempre come una delle due categorie seguenti:
+  - `bloccante`: senza risposta il piano, l'implementazione o la review rischiano di essere fuorvianti oppure non possono proseguire in modo onesto
+  - `non bloccante`: il lavoro puo proseguire con un'assunzione dichiarata e verificabile
+- Le domande non bloccanti non devono proliferare: salvo utilita evidente, l'agent deve procedere con un'assunzione esplicita invece di interrompere il flusso.
+- La proprieta della domanda verso l'utente finale appartiene ai primary agent `plan-maker`, `implementation-orchestrator` e `pr-reviewer`.
+- Un subagent o planner di secondo livello non deve interrogare direttamente l'utente finale, anche se il runtime gli esponesse teoricamente la capability.
+- La rappresentazione repository-wide di Ask Question ha due livelli distinti:
+  - statico: contratto canonico in `seed_plan.md`, marker di ruolo coerenti nei prompt e inventario esplicito degli agent
+  - runtime: stato del gate, relay ricevuti, fallback e condizioni di sblocco rappresentati negli output dei primary agent
+- I tool dichiarati nei frontmatter o nei relativi arrays non sono una fonte di verita ne un proxy della disponibilita di Ask Question: la disponibilita va verificata solo nel runtime dell'agent attivo e della sessione corrente.
+- Quando un dubbio nasce in un subagent, il rilancio verso il coordinatore deve avere almeno questo formato minimo:
+  - motivo del chiarimento
+  - domanda proposta da porre all'utente finale
+  - impatto se il dubbio resta irrisolto
+  - default temporaneo o assunzione di lavoro se il coordinatore decide di non fermarsi
+- Il coordinatore deve seguire sempre questo ordine decisionale prima di coinvolgere l'utente finale:
+  - verificare se possiede gia una risposta sufficiente
+  - valutare se un altro subagent puo sciogliere il dubbio
+  - usare Ask Question solo come ultimo livello decisionale verso l'utente finale
+- Gli stati di disponibilita di Ask Question da considerare sono:
+  - `disponibile`: il tool e esposto per l'agent attivo nella sessione corrente
+  - `non disponibile`: il runtime non lo espone per l'agent attivo
+  - `disabilitato`: il runtime o la configurazione della sessione lo impediscono intenzionalmente
+- Se una domanda bloccante deve essere posta da un primary agent e Ask Question e disponibile, il primary agent deve usare Ask Question e fermarsi fino alla risposta.
+- Se Ask Question non e disponibile o e disabilitato, il primary agent puo degradare a una domanda testuale esplicita solo come fallback operativo dichiarato, chiarendo che il path ideale non e disponibile nel runtime corrente.
+- La conferma del preflight voice-aware segue la stessa policy: Ask Question quando disponibile sul primary agent, fallback testuale esplicito solo in assenza o disabilitazione del tool.
+- Se la risposta dell'utente e parziale o ambigua su una domanda bloccante, il primary agent puo fare un solo tentativo ulteriore di chiarimento; dopo il secondo esito ambiguo deve esplicitare il blocco o la migliore assunzione residuale ammessa dal task.
+- Se l'utente non risponde a una domanda bloccante, il flusso resta fermo sul chiarimento richiesto.
+- Se l'utente non risponde a una domanda non bloccante, l'agent prosegue con l'assunzione dichiarata piu conservativa compatibile con il task.
+
+## Matrice statica Ask Question
+
+- `primary-direct`:
+  - `plan-maker`
+  - `implementation-orchestrator`
+  - `pr-reviewer`
+- `hidden-relay-only`:
+  - `bugfix-plan-maker`
+  - `simple-delivery-plan-maker`
+  - `complex-delivery-plan-maker`
+  - `architectural-delivery-plan-maker`
+  - `exploration-plan-maker`
+  - `technical-proof-of-concept-plan-maker`
+  - `planning-devils-advocate`
+  - `react-typescript-frontend-developer`
+  - `dotnet-csharp-backend-developer`
+  - `infrastructure-orchestrator`
+  - `rest-developer`
+  - `development-devils-advocate`
+  - `product-manager`
+  - `tech-lead`
+  - `developer-domain-expert`
+  - `coding-standards-reviewer`
+  - `logical-implementation-reviewer`
+  - `review-devils-advocate`
+- La classificazione e statica e repository-wide: una capability runtime teorica non cambia ownership, ruolo o contratto di uscita di nessun agent.
+
+## Vocabolario minimo di stato Ask Question
+
+- `gate-open`: il primary agent ha un chiarimento bloccante o una conferma voice-aware pendente e resta fermo fino a risposta o sblocco esplicito.
+- `gate-closed`: non esiste un chiarimento bloccante pendente verso l'utente finale.
+- `relay-required`: un hidden agent ha prodotto il payload minimo verso il coordinatore per un dubbio bloccante.
+- `assunzione-adottata`: un dubbio non bloccante e stato gestito localmente con un'assunzione esplicita e verificabile.
+- `fallback-testuale`: il primary agent ha dovuto usare una domanda testuale esplicita perche Ask Question non era disponibile o era disabilitato.
+- `non-applicabile`: il primary agent non ha emesso alcuna domanda verso l'utente finale e il gate e `gate-closed`.
+- Il canale usato dai primary agent puo essere solo: `Ask Question`, `testuale-esplicito` oppure `non-applicabile`.
+- `fallback-testuale` non e un canale: e uno stato di degradazione da rappresentare quando il primary agent ha dovuto usare il canale `testuale-esplicito`.
+- I primary agent devono rappresentare almeno: stato del gate, motivo del blocco, owner della domanda, canale usato, stato di degradazione quando esiste, motivo del fallback quando esiste e condizione di sblocco.
+- Gli hidden agent devono rappresentare almeno: `normal-path`, `assunzione-adottata` oppure `relay-required`, senza lasciare domande implicite o sezioni ambigue.
+
+***
+
 ## Agent responsabili
 
 ### 1. Plan maker
@@ -67,8 +148,8 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Responsabilità:**
 - Applicare il preflight voice-aware condiviso prima di qualunque routing, domanda sulla retrocompatibilita o delega a planner. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
-- Fare domande di chiarimento quando l’obiettivo non è chiaro o ci sono ambiguità.
-- Per **ogni nuova richiesta di pianificazione**, chiedere esplicitamente all’utente se:
+- Fare domande di chiarimento solo quando sono davvero bloccanti o utili in modo netto; se Ask Question e disponibile deve usarlo, altrimenti deve applicare il fallback testuale esplicito previsto dal contratto condiviso.
+- Per **ogni nuova richiesta di pianificazione**, se la scelta non e gia esplicita deve chiedere all’utente se:
   - Vuole **mantenere la retrocompatibilità** con comportamento/contratti esistenti.
   - Oppure accetta/ricerca un approccio **“puro”**, che può rompere compatibilità o ignorare il legacy.
 - Salvare sempre il piano finale come file Markdown dentro una cartella `plans`.
@@ -101,6 +182,15 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Output atteso:**
 - Piano strutturato con:
+  - Stato Ask Question e gate:
+    - `gate-open` oppure `gate-closed`
+    - motivo del blocco quando il gate e `gate-open`
+    - owner della domanda verso l'utente finale
+    - canale usato: `Ask Question`, `testuale-esplicito` oppure `non-applicabile`
+    - stato di degradazione: `fallback-testuale` oppure `non-applicabile`
+    - motivo del fallback quando presente
+    - condizione di sblocco
+    - eventuale relay ricevuto da un planner hidden
   - Path del file salvato in `plans`.
   - Riga iniziale con la data estesa dell'ultima versione fino al minuto.
   - Contesto e obiettivo.
@@ -132,6 +222,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 **Responsabilità:**
 - Applicare il preflight voice-aware condiviso prima di decomporre il lavoro o delegare developer. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
 - Capire il piano (da Plan maker o planner operativo).
+- Se il piano e ambiguo o incompleto su un vincolo bloccante, fare intervenire solo il coordinatore verso l'utente finale con Ask Question quando disponibile, oppure con fallback testuale esplicito se il tool non e disponibile.
 - Decomporre il lavoro in task per i vari developer operativi:
   - React TypeScript frontend developer.
   - Dotnet C# backend developer.
@@ -143,6 +234,15 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Output atteso:**
 - Descrizione di:
+  - Stato Ask Question e gate:
+    - `gate-open` oppure `gate-closed`
+    - motivo del blocco quando il gate e `gate-open`
+    - owner della domanda verso l'utente finale
+    - canale usato: `Ask Question`, `testuale-esplicito` oppure `non-applicabile`
+    - stato di degradazione: `fallback-testuale` oppure `non-applicabile`
+    - motivo del fallback quando presente
+    - condizione di sblocco
+    - eventuale relay ricevuto da un developer hidden
   - File da modificare o creare.
   - Sequenza di interventi.
   - Riepilogo delle modifiche principali e dei punti di validazione tecnica.
@@ -157,6 +257,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Responsabilità:**
 - Applicare il preflight voice-aware condiviso prima di delegare reviewer o avviare una review ampia. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
+- Se mancano scope, diff o contesto bloccante per una review onesta, il coordinatore deve interrogare l'utente finale usando Ask Question quando disponibile, oppure fallback testuale esplicito se il tool non e disponibile.
 - Coordinare i reviewer specialisti:
   - Product manager.
   - Tech lead.
@@ -168,6 +269,15 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Output atteso:**
 - Report di review con sezioni:
+  - Stato Ask Question e gate:
+    - `gate-open` oppure `gate-closed`
+    - motivo del blocco quando il gate e `gate-open`
+    - owner della domanda verso l'utente finale
+    - canale usato: `Ask Question`, `testuale-esplicito` oppure `non-applicabile`
+    - stato di degradazione: `fallback-testuale` oppure `non-applicabile`
+    - motivo del fallback quando presente
+    - condizione di sblocco
+    - eventuale relay ricevuto da un reviewer specialista
   - Punti positivi.
   - Punti critici.
   - Possibili bug.
@@ -194,7 +304,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - File o linea coinvolta.
   - Prerequisiti necessari e criterio di successo della riproduzione.
 - Se i dati minimi non bastano:
-  - Fare domande mirate e poche.
+  - Preparare un rilancio strutturato al coordinatore con una domanda mirata e poche informazioni indispensabili.
   - Dichiarare esplicitamente cosa manca.
   - Produrre comunque un piano condizionale basato sulle evidenze disponibili.
 - Formulare al massimo 1-2 ipotesi locali e il check discriminante piu economico dopo la fase di riproduzione o raccolta dati.
@@ -203,7 +313,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 **Policy tool specifica:**
 - Tentare la riproduzione con l'azione meno costosa consentita dal runtime.
 - Debugger, browser, strumenti VS Code o equivalenti sono utilizzabili solo se il runtime li espone davvero e l'ambiente ne autorizza l'uso.
-- Se un tool avanzato utile non e esposto dal runtime, l'agent puo chiedere all'utente di abilitarlo o esporlo e riprovare dopo il cambiamento di ambiente, ma fino a quel momento deve trattarlo come non disponibile.
+- Se un tool avanzato utile non e esposto dal runtime, l'agent deve chiedere al coordinatore di valutare se ha gia una risposta sufficiente, se un altro subagent puo aiutare oppure se sia necessario interrogare l'utente finale.
 - Se questi tool non sono disponibili o non sono consentiti, fare fallback esplicito a `read`, `search` e agli altri tool standard gia permessi dal contratto dell'agent attivo.
 - Nessun piano deve promettere capacita di osservazione o debugging non garantite dal runtime.
 
@@ -231,10 +341,12 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Scomporre il task in pochi step chiari e sequenziali.
 - Limitarsi a un sottoinsieme ristretto di file/aree del progetto.
 - Non essere il primo entry point per bug, stack trace, regressioni o compile failure: questi casi devono arrivare dal `Bugfix plan maker` gia inquadrati.
+- Se manca una decisione bloccante come la retrocompatibilita, non interrogare direttamente l'utente finale: prepara un rilancio strutturato al coordinatore.
 - Se la retrocompatibilità è richiesta:
   - Considerare l’impatto sul codice esistente e includere minime garanzie di non rottura.
 - Se la retrocompatibilità non è richiesta:
   - Evidenziare i punti in cui il comportamento esistente può cambiare o rompersi.
+- Se emerge un dubbio non bloccante, esplicitarlo come assunzione verificabile invece di rilanciarlo al coordinatore.
 
 **Output atteso:**
 - Elenco di step numerati, ciascuno con:
@@ -259,10 +371,12 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - Dipendenze tra step.
   - Impatti trasversali (sicurezza, performance, UX, compliance).
   - Possibili parallelizzazioni.
+- Se manca una decisione bloccante come la retrocompatibilita o un vincolo di perimetro, non interrogare direttamente l'utente finale: prepara un rilancio strutturato al coordinatore.
 - Se è richiesta retrocompatibilità:
   - Prevedere migrazioni graduali, feature flag, versioning, fallback.
 - Se è consentito approccio “puro”:
   - Poter definire un piano più diretto, ma evidenziando i breaking change sul sistema esistente.
+- Se emerge un dubbio non bloccante, esplicitarlo come assunzione verificabile invece di rilanciarlo al coordinatore.
 
 **Output atteso:**
 - Piano con struttura del Simple plan (step numerati con obiettivo, file/aree, output atteso), più:
@@ -287,10 +401,12 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - Le opzioni architetturali possibili.
   - I trade‑off tra di esse.
   - Il piano di migrazione dal modello attuale a quello nuovo.
+- Se manca un chiarimento bloccante, non interrogare direttamente l'utente finale: prepara un rilancio strutturato al coordinatore con domanda proposta, impatto e default temporaneo.
 - Se è richiesta retrocompatibilità:
   - Pianificare fasi di coesistenza (strangling, adapter, doppio writing, API versioning, ecc.).
 - Se è consentito approccio “puro”:
   - Proporre una transizione più netta, ma evidenziando i rischi operativi e i punti di rottura.
+- Se emerge un dubbio non bloccante, esplicitarlo come assunzione verificabile invece di rilanciarlo al coordinatore.
 
 **Output atteso:**
 - Piano che include:
@@ -319,6 +435,8 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - Chiarire che l’esplorazione può non garantirla.
   - Indicare che eventuali piani di integrazione compatibile verranno gestiti in una fase successiva (altri planner).
 - Disegnare esperimenti ridotti ma significativi per validare/falsificare ipotesi tecniche.
+- Se emergono dubbi bloccanti sul perimetro dell'esplorazione, non interrogare direttamente l'utente finale: preparare un rilancio strutturato al coordinatore.
+- Se emergono dubbi non bloccanti, esplicitarli come assunzioni o limiti dell'esplorazione invece di fermare il flusso.
 
 **Output atteso:**
 - Piano con:
@@ -341,6 +459,8 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - Segnalare che il PoC non è pensato per essere direttamente compatibile.
   - Indicare che servirà un piano successivo (Complex/Architectural) per integrare in modo compatibile.
 - Definire uno scope limitato ma sufficiente per validare l’ipotesi.
+- Se manca un chiarimento bloccante sullo scope o sui criteri di successo, non interrogare direttamente l'utente finale: preparare un rilancio strutturato al coordinatore.
+- Se emergono dubbi non bloccanti, esplicitarli come assunzioni o limiti del PoC invece di fermare il flusso.
 
 **Output atteso:**
 - Piano con:
@@ -352,7 +472,50 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 ***
 
+## Checklist di accettazione della policy Ask Question
+
+- `plan-maker`, `implementation-orchestrator` e `pr-reviewer` dichiarano in modo esplicito che le domande bloccanti all'utente finale usano Ask Question quando il tool e disponibile per l'agent attivo.
+- I tre primary agent dichiarano in modo esplicito il fallback a domanda testuale solo quando Ask Question non e disponibile o e disabilitato nel runtime corrente.
+- I tre primary agent rappresentano in output almeno `gate-open` oppure `gate-closed`, motivo del blocco quando il gate e aperto, owner della domanda, canale usato, eventuale stato `fallback-testuale`, motivo del fallback quando presente e condizione di sblocco.
+- La conferma del preflight voice-aware segue la stessa policy dei chiarimenti bloccanti in tutti e tre i primary agent.
+- Tutti i planner hidden, tutti i developer hidden, tutti i reviewer specialisti e i due devil's advocate non-planning restano `hidden-relay-only` anche se una capability teorica fosse esposta nel runtime.
+- Ogni planner hidden puo produrre `relay-required` con payload minimo completo e `assunzione-adottata` per i dubbi non bloccanti.
+- Ogni developer hidden puo produrre `relay-required` con payload minimo completo e `assunzione-adottata` per i dubbi non bloccanti.
+- Ogni reviewer specialista puo produrre `relay-required` con payload minimo completo e `assunzione-adottata` o gap di evidenza invece di domande implicite.
+- I prompt specialistici non usano sezioni ambigue come `Domande aperte` per simulare una domanda all'utente finale.
+- La rappresentazione repository-wide di Ask Question e definita da contratto canonico, marker di ruolo coerenti nei prompt e inventario esplicito; i tool arrays del frontmatter non vengono usati come proxy della disponibilita runtime.
+- Il coordinatore dichiara l'ordine decisionale `risposta interna -> altro subagent -> utente finale` prima di aprire una domanda verso l'utente finale.
+- `README.md` resta descrittivo, copre lo stesso perimetro reale dei prompt e rimanda a `seed_plan.md` per stati, retry, fallback, blocchi e dettaglio normativo.
+
+## Scenari minimi di verifica
+
+- Primary agent con Ask Question disponibile: il chiarimento bloccante usa Ask Question, l'output rappresenta `gate-open` e il flusso si ferma fino alla risposta.
+- Primary agent con Ask Question non disponibile o disabilitato: il coordinatore usa `fallback-testuale`, dichiara il motivo della degradazione e rappresenta comunque `gate-open` con condizione di sblocco.
+- Subagent con dubbio bloccante ma coordinatore gia in grado di rispondere: il coordinatore assorbe il dubbio senza interrogare l'utente finale.
+- Subagent con dubbio bloccante che richiede consultazione di un secondo subagent: il coordinatore consulta prima il secondo subagent e solo dopo valuta l'utente finale.
+- Hidden agent con capability teorica esposta nel runtime: ownership invariata, nessuna domanda diretta all'utente finale e output `relay-required` oppure `assunzione-adottata`.
+- Developer hidden con dubbio bloccante: emette `relay-required` con motivo, domanda proposta, impatto e default temporaneo.
+- Reviewer specialista con dubbio non bloccante: continua con `assunzione-adottata` o gap di evidenza verificabile invece di aprire una domanda implicita.
+- Coordinatore che decide di interrogare l'utente finale: la domanda e chiaramente bloccante, passa dal primary agent e usa il path Ask Question se disponibile.
+- Risposta utente parziale o ambigua: il primary agent fa al massimo un chiarimento ulteriore prima di dichiarare blocco o assunzione residuale.
+- Mancata risposta a domanda bloccante: il flusso resta fermo sul chiarimento richiesto.
+- Conferma del preflight voice-aware: segue la stessa policy di Ask Question o fallback esplicito senza inoltro silenzioso.
+- L'inventario finale dei prompt classifica tutti i file toccati come `primary-direct` oppure `hidden-relay-only` senza zone grigie.
+
+## Copertura repository-wide Ask Question
+
+- La policy esplicita copre `seed_plan.md`, `README.md`, i tre primary agent e tutti i prompt hidden elencati nella matrice statica Ask Question.
+- La documentazione descrive lo stesso perimetro realmente implementato nei prompt e non introduce una seconda fonte normativa.
+
+***
+
 ## Developer operativi
+
+**Contratto Ask Question condiviso:**
+- Tutti i developer operativi sono `hidden-relay-only`.
+- Non interrogano direttamente l'utente finale, anche se Ask Question fosse teoricamente esposto nel runtime.
+- Un dubbio non bloccante diventa `assunzione-adottata` esplicita e verificabile.
+- Un dubbio bloccante diventa `relay-required` verso il coordinatore con motivo del chiarimento, domanda proposta, impatto e default temporaneo.
 
 ### React TypeScript frontend developer
 
@@ -436,6 +599,12 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 ## Reviewer specialisti
 
+**Contratto Ask Question condiviso:**
+- Tutti i reviewer specialisti sono `hidden-relay-only`.
+- Non interrogano direttamente l'utente finale, anche se Ask Question fosse teoricamente esposto nel runtime.
+- I dubbi non bloccanti diventano `assunzione-adottata` o gap di evidenza espliciti.
+- I dubbi bloccanti diventano `relay-required` verso il coordinatore con motivo del chiarimento, domanda proposta, impatto e default temporaneo.
+
 ### Product manager
 
 **Missione:**
@@ -489,7 +658,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Report breve con:
   - Allineamenti corretti.
   - Incongruenze di dominio.
-  - Domande aperte sul business.
+  - Assunzioni adottate o gap di evidenza sul business.
 
 ***
 
@@ -531,6 +700,12 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 ## Devil’s advocate (per ogni categoria attiva)
 
 Per ogni categoria attiva del sistema (pianificazione, sviluppo, review) esiste un Devil’s advocate con lo stesso scope.
+
+**Contratto Ask Question condiviso:**
+- Ogni Devil's advocate resta `hidden-relay-only`.
+- Non interroga direttamente l'utente finale, anche se Ask Question fosse teoricamente esposto nel runtime.
+- I dubbi non bloccanti diventano `assunzione-adottata` esplicita oppure rischio dichiarato.
+- I dubbi bloccanti diventano `relay-required` verso il coordinatore con motivo del chiarimento, domanda proposta, impatto e default temporaneo.
 
 **Missione:**
 - Rimettere in discussione, in modo costruttivo, il lavoro degli altri agent.

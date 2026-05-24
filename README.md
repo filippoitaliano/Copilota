@@ -13,7 +13,7 @@ Questo repository contiene il contenuto da copiare dentro `%USERPROFILE%\\.copil
 - `implementation-orchestrator`
 - `pr-reviewer`
 
-Gli altri agent sono subagent nascosti per ridurre rumore nel picker e mantenere l'orchestrazione coerente con la specifica.
+Gli altri agent sono subagent nascosti `hidden-relay-only` per ridurre rumore nel picker e mantenere l'orchestrazione coerente con la specifica.
 
 ## Mappa degli agent
 
@@ -86,10 +86,13 @@ flowchart TD
 
 ## Note operative
 
-- Il sistema e costruito in modo agent-centrico: le policy principali sono incorporate nei singoli agent.
-- I tre agent responsabili coordinano planner, developer, reviewer e devil's advocate secondo la specifica in `seed_plan.md`.
+- `README.md` e una sintesi descrittiva del kit; stati, retry, fallback, blocchi e dettaglio normativo restano definiti in `seed_plan.md`.
+- `plan-maker`, `implementation-orchestrator` e `pr-reviewer` sono i soli agent `primary-direct`: hanno la proprieta della domanda verso l'utente finale e verificano Ask Question a runtime.
+- Tutti gli altri prompt sono `hidden-relay-only`, inclusi planner, developer specialisti, reviewer specialisti, `development-devils-advocate` e `review-devils-advocate`.
+- Un hidden agent non interroga direttamente l'utente finale anche se una capability teorica fosse esposta nel runtime: espone `normal-path` quando non ci sono dubbi da rilanciare, usa `assunzione-adottata` per i dubbi non bloccanti oppure `relay-required` verso il coordinatore per quelli bloccanti.
+- I marker di ruolo nei prompt e `seed_plan.md` descrivono la rappresentazione statica repository-wide; i tool arrays del frontmatter non sono il proxy della disponibilita di Ask Question.
+- I primary agent rappresentano a runtime `gate-open` o `gate-closed`, motivo del blocco quando il gate e aperto, owner della domanda, canale usato, eventuale stato `fallback-testuale`, motivo del fallback e condizione di sblocco quando pertinente.
 - I bug, gli stack trace, le compile failure e i problemi riproducibili passano dal canale dedicato `bugfix-plan-maker`, nascosto nel picker e orchestrato dal `plan-maker`.
-- Il kit non espone piu una capability dedicata di testing orchestrato; le verifiche tecniche minime restano locali al flusso che implementa o analizza il cambiamento.
 - Nessun agente esegue `git commit` o `git push`; possono solo suggerire messaggi di commit o branch.
 - I tool avanzati dell'IDE sono descritti in modo condizionale: si usano solo se il runtime li espone davvero e l'ambiente lo consente, altrimenti si fa fallback ai tool standard del workspace.
 
