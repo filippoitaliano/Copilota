@@ -100,6 +100,18 @@ flowchart TD
 - Nessun agente esegue `git commit` o `git push`; possono solo suggerire messaggi di commit o branch.
 - I tool avanzati dell'IDE sono descritti in modo condizionale: si usano solo se il runtime li espone davvero e l'ambiente lo consente, altrimenti si fa fallback ai tool standard del workspace.
 
+## Preflight voice-aware
+
+- I quattro agent visibili nel picker condividono lo stesso preflight di ingresso per messaggi vocali o assimilabili a trascrizioni.
+- Il preflight vale solo per `user -> primary agent` e non si applica agli handoff interni tra subagent.
+- Gli stati sorgente previsti sono `voice`, `text` e `unknown`.
+- `voice`: l'agent puo proporre una pulizia minima del testo, chiede conferma una sola volta e si ferma.
+- `text`: il flusso resta invariato e non introduce conferme aggiuntive.
+- `unknown`: fallback conservativo, nessuna riscrittura automatica e nessuna conferma aggiuntiva.
+- Il comportamento `voice` richiede metadata runtime affidabili oppure un opt-in esplicito dell'utente per la pulizia trascrizione.
+- Se l'utente modifica il testo proposto, la versione editata diventa l'unica sorgente autorevole inoltrata all'agent.
+- Il runtime potrebbe non esporre metadata affidabili voice/text: in questo caso il sistema degrada in modo conservativo per non introdurre attrito regressivo sui prompt testuali normali.
+
 ## Albero sintetico
 
 ```text

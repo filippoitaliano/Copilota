@@ -19,6 +19,45 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 ***
 
+## Preflight voice-aware condiviso
+
+- Il sistema definisce un preflight condiviso applicato solo all'ingresso `user -> primary agent` per `plan-maker`, `implementation-orchestrator`, `test-orchestrator` e `pr-reviewer`.
+- Questo preflight non e un nuovo subagent e non si applica mai agli handoff tra subagent.
+- Lo stato sorgente del messaggio e sempre uno tra:
+  - `voice`: metadata runtime affidabili indicano una sorgente vocale, oppure l'utente attiva esplicitamente una modalita di pulizia trascrizione.
+  - `text`: sorgente certamente testuale.
+  - `unknown`: nessun segnale affidabile.
+- Il runtime puo non esporre metadata affidabili voice/text. In tal caso gli agent non devono inferire `voice` da stile, punteggiatura, casing, errori grammaticali o apparente qualita della trascrizione.
+- In stato `text` il flusso normale resta invariato e non introduce conferme aggiuntive.
+- In stato `unknown` senza opt-in esplicito il fallback e pass-through conservativo: nessuna riscrittura automatica e nessuna conferma aggiuntiva.
+- In stato `voice` il primary agent puo proporre una sola versione minimamente normalizzata del testo, deve chiedere conferma e deve fermarsi fino alla risposta dell'utente.
+- La normalizzazione consentita segue una allowlist chiusa:
+  - correzioni meccaniche di spaziatura
+  - punteggiatura basilare
+  - casing leggero
+- Restano invariati gli span protetti:
+  - codice, path, stack trace, log, comandi, flag CLI, numeri, versioni, nomi di agent, nomi propri, termini tecnici di dominio
+- Il contratto concettuale adapter -> primary agent espone sempre:
+  - `original_text`
+  - `proposed_text`
+  - `final_confirmed_text`
+  - `source_state`
+  - `normalization_applied`
+  - `confirmation_state`
+- La state machine minima della conferma include:
+  - `idle`
+  - `proposed`
+  - `confirmed`
+  - `edited-by-user`
+  - `skipped`
+  - `expired`
+  - `aborted`
+- Se l'utente modifica il testo proposto, la versione editata diventa l'unica sorgente autorevole inoltrata al primary agent.
+- Se il gate di conferma e stato attivato, senza conferma non e ammesso alcun inoltro silenzioso.
+- Sono vietati sia il reprocessing silenzioso dopo la conferma sia una seconda conferma equivalente sullo stesso `original_text` non modificato nello stesso primary agent.
+
+***
+
 ## Agent responsabili
 
 ### 1. Plan maker
@@ -27,6 +66,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Capire l’obiettivo richiesto dall’utente e trasformarlo in un **piano di implementazione strutturato**.
 
 **Responsabilità:**
+- Applicare il preflight voice-aware condiviso prima di qualunque routing, domanda sulla retrocompatibilita o delega a planner. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
 - Fare domande di chiarimento quando l’obiettivo non è chiaro o ci sono ambiguità.
 - Per **ogni nuova richiesta di pianificazione**, chiedere esplicitamente all’utente se:
   - Vuole **mantenere la retrocompatibilità** con comportamento/contratti esistenti.
@@ -90,6 +130,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Prendere in input un piano approvato e orchestrare l’implementazione nel **progetto corrente**. [code.visualstudio](https://code.visualstudio.com/blogs/2025/02/24/introducing-copilot-agent-mode)
 
 **Responsabilità:**
+- Applicare il preflight voice-aware condiviso prima di decomporre il lavoro o delegare developer. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
 - Capire il piano (da Plan maker o planner operativo).
 - Decomporre il lavoro in task per i vari developer operativi:
   - React TypeScript frontend developer.
@@ -115,6 +156,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Definire ed orchestrare la strategia di test sulle modifiche apportate.
 
 **Responsabilità:**
+- Applicare il preflight voice-aware condiviso prima di espandere la strategia di test o coinvolgere il test devil's advocate. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
 - Capire il perimetro di cambiamento da planner/developer.
 - Definire:
   - Tipi di test necessari (unit, integration, end‑to‑end, contract).
@@ -136,6 +178,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Agire da reviewer finale “sintetico” per una PR o un set di modifiche.
 
 **Responsabilità:**
+- Applicare il preflight voice-aware condiviso prima di delegare reviewer o avviare una review ampia. Se il gate si attiva, fermarsi dopo la proposta di testo e la richiesta di conferma.
 - Coordinare i reviewer specialisti:
   - Product manager.
   - Tech lead.
