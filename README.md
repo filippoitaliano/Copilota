@@ -43,6 +43,7 @@ flowchart TD
       backend["dotnet-csharp-backend-developer"]
       rest["rest-developer"]
       infra["infrastructure-orchestrator"]
+      tech_text["technical-text-developer"]
       dev_critic["development-devils-advocate"]
     end
 
@@ -68,6 +69,7 @@ flowchart TD
   impl --> backend
   impl --> rest
   impl --> infra
+  impl --> tech_text
   impl --> dev_critic
 
   review --> pm
@@ -132,5 +134,8 @@ agents/
   review-devils-advocate.agent.md
   simple-delivery-plan-maker.agent.md
   tech-lead.agent.md
+  technical-text-developer.agent.md
   technical-proof-of-concept-plan-maker.agent.md
 ```
+
+Per il comportamento normativo completo, inclusi tie-breaker, ownership implementativa e regole di evidenza, la fonte primaria resta `seed_plan.md`.

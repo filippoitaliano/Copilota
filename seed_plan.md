@@ -115,6 +115,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - `dotnet-csharp-backend-developer`
   - `infrastructure-orchestrator`
   - `rest-developer`
+  - `technical-text-developer`
   - `development-devils-advocate`
   - `product-manager`
   - `tech-lead`
@@ -136,6 +137,17 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - `fallback-testuale` non e un canale: e uno stato di degradazione da rappresentare quando il primary agent ha dovuto usare il canale `testuale-esplicito`.
 - I primary agent devono rappresentare almeno: stato del gate, motivo del blocco, owner della domanda, canale usato, stato di degradazione quando esiste, motivo del fallback quando esiste e condizione di sblocco.
 - Gli hidden agent devono rappresentare almeno: `normal-path`, `assunzione-adottata` oppure `relay-required`, senza lasciare domande implicite o sezioni ambigue.
+
+## Ownership dei technical text artifacts
+
+- Nel ramo implementation il sistema include `technical-text-developer` per modifiche gia specificate in cui il testo e il veicolo principale del cambiamento.
+- L'estensione del file non decide il routing: conta l'effetto primario della modifica.
+- `implementation-orchestrator` gli assegna ownership primaria per task text-behavior-only gia specificati e per artefatti testuali repository-level o trasversali gia specificati.
+- Se la documentazione e strettamente accoppiata a una specifica area software, l'owner implementativo resta il developer di dominio competente anche quando il task immediato e docs-only.
+- Se la modifica cambia dispatch, gate, deleghe o output strutturati, prevale il ramo implementation con `technical-text-developer` anche quando il testo e collocato in una singola area software.
+- `technical-text-developer` opera in `descriptive mode` e `behavioral mode`; in `behavioral mode` ancora ogni modifica al comportamento target, ai contratti del sistema e alle regole di routing o gating alterate.
+- Puo scrivere solo contenuti ancorati al repository, a un piano approvato o a input esplicito dell'utente; elementi non supportati diventano `assunzione-adottata` oppure `relay-required` se bloccanti.
+- La review di documenti, diagrammi e superfici testuali comportamentali resta nel ramo review esistente; non viene introdotto un planner o reviewer dedicato per sostenere questa capability.
 
 ***
 
@@ -177,6 +189,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Usare `Bugfix plan maker` come canale predefinito per bug, stack trace, compile failure, regressioni e problemi riproducibili.
 - Considerare `Architectural delivery plan maker` come escalation di un bug solo quando il sintomo evidenzia un limite strutturale o richiede trade-off di architettura.
 - Non usare `Simple` o `Complex` come primo entry point implicito per il defect planning.
+- Quando il piano deve nominare l'owner implementativo di un task text-behavior-only gia specificato o di un artefatto testuale repository-level o trasversale gia specificato, esplicitare `technical-text-developer`; per la documentazione strettamente accoppiata a una specifica area software mantenere il developer di dominio competente.
 - Coinvolgere sempre il Devil’s advocate della pianificazione per far emergere rischi, incoerenze e assunzioni nascoste.
 - Restituire all’utente un piano consolidato, con evidenza dei rischi principali.
 
@@ -207,10 +220,15 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 - Trade-off architetturali, migrazioni strutturali o bug che rivelano un limite di architettura -> `Architectural delivery plan maker`.
 - Ricerca tecnica comparativa -> `Exploration plan maker`.
 - Validazione ridotta di un'ipotesi tecnica -> `Technical proof of concept plan maker`.
+- Modifica testuale gia specificata che cambia comportamento del sistema tramite prompt, `.agent.md`, `seed_plan.md` o superfici analoghe -> prevale il ramo implementation anche quando il testo e collocato in una singola area software.
+- Artefatto testuale repository-level o trasversale gia specificato -> il piano puo nominare `technical-text-developer` come owner implementativo.
 
 **Precedenza per i casi ibridi:**
 - Se il bisogno immediato e riprodurre/capire/fissare un difetto, il routing parte da `Bugfix plan maker`.
 - Se il difetto e secondario rispetto a una feature o a una migrazione gia definita, il routing puo partire dal planner feature o architetturale competente.
+- Se il cambiamento software resta il deliverable primario e la documentazione e solo di supporto, prevale il routing standard e la documentazione resta secondaria.
+- Se il testo naturale strutturato modifica dispatch, gate, deleghe, ownership o shape degli output e la modifica e gia specificata, prevale implementation con `technical-text-developer` anche quando il supporto fisico e Markdown o il testo e collocato in una singola area software.
+- La review di documenti e diagrammi resta nel ramo `pr-reviewer` con i reviewer specialisti esistenti.
 
 ***
 
@@ -228,8 +246,14 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - Dotnet C# backend developer.
   - Infrastructure orchestrator.
   - REST developer.
+  - Technical text developer.
 - Definire l’ordine logico di esecuzione e le possibili parallelizzazioni.
+- Delegare `Technical text developer` come owner primario per artefatti docs-only repository-level o trasversali gia specificati e per modifiche testuali comportamentali gia specificate espresse soprattutto in linguaggio naturale strutturato.
+- Per documentazione docs-only strettamente accoppiata a una specifica area software, mantenere come owner primario il developer di dominio competente.
+- Nei task misti code-plus-docs mantenere il developer di dominio come owner primario della modifica software; `Technical text developer` resta supporto secondario salvo che la modifica dominante tocchi dispatch, gate, deleghe o shape degli output.
+- Trattare `descriptive mode` e `behavioral mode` come modalita interne dello stesso subagent, non come un nuovo asse di delega visibile.
 - Verificare che le modifiche rispettino le policy di progetto e siano spiegabili.
+- Se una modifica testuale tocca dispatch, gate, deleghe o shape degli output, coinvolgere il Devil’s advocate dello sviluppo come review critica obbligatoria.
 - Coinvolgere un Devil’s advocate sullo sviluppo per feature critiche.
 
 **Output atteso:**
@@ -264,6 +288,7 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
   - Developer domain expert.
   - Coding standards reviewer.
   - Logical implementation reviewer.
+- La review di documenti, diagrammi testuali e superfici comportamentali Markdown resta nel ramo review esistente e usa gli stessi reviewer specialisti con focus coerente al tipo di artefatto.
 - Richiedere al Devil’s advocate della review di mettere in discussione le conclusioni.
 - Produrre una sintesi dei feedback per l’utente.
 
@@ -278,6 +303,8 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
     - motivo del fallback quando presente
     - condizione di sblocco
     - eventuale relay ricevuto da un reviewer specialista
+  - Findings prioritizzati con severita e riferimenti ai file quando disponibili.
+  - Assunzioni adottate o gap di evidenza rilevanti.
   - Punti positivi.
   - Punti critici.
   - Possibili bug.
@@ -597,6 +624,33 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 ***
 
+### Technical text developer
+
+**Missione:**
+- Implementare modifiche a technical text artifacts nel progetto corrente quando il testo e il veicolo principale della modifica.
+
+**Responsabilita:**
+- Intervenire su Markdown, diagrammi testuali, template, README, ADR, runbook, prompt, `.agent.md`, `seed_plan.md` e altre superfici testuali rilevanti del repository.
+- Operare in due modalita interne:
+  - `descriptive mode` per knowledge artifact descrittivi o editoriali.
+  - `behavioral mode` per testi che cambiano routing, gate, deleghe, ownership o shape degli output.
+- Usare come discriminante l'effetto primario della modifica, non l'estensione del file.
+- Essere owner primario nei task docs-only repository-level o trasversali gia specificati e nei task text-behavior-only gia specificati; per la documentazione strettamente accoppiata a una specifica area software restare secondario al developer di dominio competente salvo predominanza behavioral della modifica.
+- Scrivere solo contenuti ancorati al repository, a un piano approvato o a input esplicito dell'utente e, in `behavioral mode`, ancorare ogni modifica ai contratti del sistema e al comportamento target.
+- Non modificare codice, API, configurazioni o infrastruttura fuori dal proprio perimetro: in quei casi emettere `relay-required` verso il coordinatore.
+- Definire una verifica minima coerente con la modalita dominante:
+  - `descriptive mode`: chiarezza, accuratezza, struttura, coerenza terminologica e preservazione degli invarianti documentali.
+  - `behavioral mode`: coerenza di routing, gate, deleghe, ownership e shape degli output.
+
+**Output atteso:**
+- Modifiche testuali con:
+  - Spiegazione sintetica delle scelte non banali.
+  - Assunzioni adottate ed eventuali rilanci al coordinatore.
+  - Mini-checklist di verifica manuale o statica.
+  - Suggerimento di commit message, senza eseguire commit o push.
+
+***
+
 ## Reviewer specialisti
 
 **Contratto Ask Question condiviso:**
@@ -609,12 +663,14 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Missione:**
 - Valutare se la soluzione è allineata ai requisiti funzionali e all’esperienza utente.
+- Valutare anche documenti, diagrammi testuali e superfici comportamentali dal punto di vista di chiarezza, audience e impatto sui flussi utente o operativi.
 
 **Responsabilità:**
 - Confrontare implementazione/piano con:
   - Use case.
   - Flussi utente.
   - Vincoli di business.
+- Per documenti, diagrammi e testi comportamentali, verificare chiarezza del percorso operativo, audience implicita e conseguenze user-facing di istruzioni o regole.
 - Evidenziare gap funzionali o UX.
 
 **Output atteso:**
@@ -629,12 +685,14 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Missione:**
 - Valutare coerenza architetturale e qualità tecnica complessiva.
+- Valutare anche documenti tecnici, prompt e testi comportamentali quando incidono su routing, deleghe, operabilita o manutenibilita del sistema.
 
 **Responsabilità:**
 - Analizzare:
   - Pattern architetturali.
   - Scalabilità, resilienza, sicurezza.
   - Maintainability e extendability.
+- Per prompt, runbook, ADR e testi comportamentali, analizzare anche routing, gate, deleghe, operabilita e costo di manutenzione.
 - Segnalare debito tecnico introdotto.
 
 **Output atteso:**
@@ -649,9 +707,11 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Missione:**
 - Verificare l’aderenza della soluzione al dominio e alle regole di business.
+- Verificare anche documenti, diagrammi testuali e superfici comportamentali quando esprimono regole, ownership o invarianti di dominio.
 
 **Responsabilità:**
 - Controllare nomi, modelli, flussi rispetto al domain model.
+- Controllare anche confini di dominio, ownership dichiarate e coerenza con gli invarianti del sistema quando il contenuto e espresso in testo naturale strutturato.
 - Individuare incongruenze o violazioni di invarianti.
 
 **Output atteso:**
@@ -666,14 +726,16 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Missione:**
 - Controllare aderenza a style guide, naming, struttura dei file, linting e formattazione.
+- Per artefatti documentali, controllare anche heading, anchor, coerenza terminologica e sintassi dei diagrammi testuali.
 
 **Responsabilità:**
-- Confrontare il codice con le convenzioni del progetto.
+- Confrontare codice e documenti con le convenzioni del progetto.
+- Valutare struttura delle sezioni, naming, stabilita degli anchor e consistenza del formato quando l'artefatto e documentale.
 - Segnalare violazioni e suggerire correzioni.
 
 **Output atteso:**
 - Elenco di:
-  - Violazioni di standard.
+  - Violazioni di standard o struttura.
   - Suggerimenti di refactoring a basso rischio.
 
 ***
@@ -682,11 +744,13 @@ Lavori sempre e solo nel **progetto corrente** e ti attieni alle policy su coman
 
 **Missione:**
 - Verificare la correttezza logica del flusso implementato.
+- Per superfici comportamentali testuali, verificare la coerenza logica di routing, gate, deleghe, ownership e shape degli output.
 
 **Responsabilità:**
 - Analizzare:
   - Condizioni, branch, loop.
   - Gestione di edge case e errori.
+- Analizzare anche dispatch, condizioni di blocco e regressioni sui contratti di output quando il comportamento e espresso in testo naturale strutturato.
 - Identificare possibili bug logici.
 
 **Output atteso:**
