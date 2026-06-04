@@ -5,6 +5,7 @@ Questo repository contiene il contenuto da copiare dentro `%USERPROFILE%\\.copil
 ## Struttura
 
 - `agents/`: definizioni dei custom agent `.agent.md`
+- `.claude/`: package Claude Code nativo con agent, rules, hooks, launcher e corpus di validazione
 - `seed_plan.md`: specifica funzionale di riferimento del sistema
 
 ## Agenti visibili nel picker
@@ -14,6 +15,8 @@ Questo repository contiene il contenuto da copiare dentro `%USERPROFILE%\\.copil
 - `pr-reviewer`
 
 Gli altri agent sono subagent nascosti `hidden-relay-only` per ridurre rumore nel picker e mantenere l'orchestrazione coerente con la specifica.
+
+Nel package Claude sotto `.claude/`, lo stesso grafo viene mantenuto tramite tre entry surface canoniche e launcher scoped; hiddenness forte e sole tre surface realmente visibili restano invece dipendenze del runtime e sono dichiarate nella preservation matrix del package.
 
 ## Mappa degli agent
 
@@ -89,6 +92,7 @@ flowchart TD
 ## Note operative
 
 - `README.md` e una sintesi descrittiva del kit; stati, retry, fallback, blocchi e dettaglio normativo restano definiti in `seed_plan.md`.
+- `.claude/` porta il contratto runtime Claude del sistema, con entry surface dedicate, mapping table, preservation matrix e validation corpus coerenti con gli stessi invarianti repository-wide.
 - `plan-maker`, `implementation-orchestrator` e `pr-reviewer` sono i soli agent `primary-direct`: hanno la proprieta della domanda verso l'utente finale e verificano Ask Question a runtime.
 - Tutti gli altri prompt sono `hidden-relay-only`, inclusi planner, developer specialisti, reviewer specialisti, `development-devils-advocate` e `review-devils-advocate`.
 - Un hidden agent non interroga direttamente l'utente finale anche se una capability teorica fosse esposta nel runtime: espone `normal-path` quando non ci sono dubbi da rilanciare, usa `assunzione-adottata` per i dubbi non bloccanti oppure `relay-required` verso il coordinatore per quelli bloccanti.

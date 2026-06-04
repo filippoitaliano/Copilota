@@ -1,0 +1,23 @@
+# Preservation Matrix
+
+| Invariante | Stato | Enforcement | Severita | Evidenza prevista | Owner validazione | Nota |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tre primary separati (`plan-maker`, `implementation-orchestrator`, `pr-reviewer`) | `preserved` | `native-tool` + `prompt-contract` | `critica` | agent file, launcher dedicati | `implementation-orchestrator` | entry surface canoniche del package |
+| AskUserQuestion posseduto solo dai primary | `preserved` | `prompt-contract` | `critica` | `.claude/CLAUDE.md`, primary agent, scenario 1-2 | `implementation-orchestrator` | ownership esplicita |
+| Vocabolario `gate-open`, `gate-closed`, `relay-required`, `assunzione-adottata`, `fallback-testuale` | `preserved` | `prompt-contract` | `alta` | `.claude/CLAUDE.md`, validation corpus | `technical-text-developer` | shape comune degli output |
+| Un solo retry su chiarimento bloccante ambiguo | `preserved` | `prompt-contract` | `alta` | `.claude/CLAUDE.md`, primary agent, scenario 2 | `implementation-orchestrator` | richiede verifica comportamentale |
+| Preflight voice-aware solo su `user -> primary` | `preserved` | `prompt-contract` | `alta` | `.claude/CLAUDE.md`, primary agent, scenario 10 | `implementation-orchestrator` | nessun handoff interno |
+| `technical-text-developer` owner per text-behavior-only e docs repository-level | `preserved` | `prompt-contract` | `alta` | `.claude/CLAUDE.md`, implementation-orchestrator, scenario 5 | `technical-text-developer` | routing comportamentale |
+| Docs strettamente accoppiate restano al developer di dominio | `preserved` | `prompt-contract` | `media` | implementation-orchestrator, scenario 6 | `implementation-orchestrator` | evita owner drift |
+| Piani persistiti in `./plans` | `preserved` | `hook-or-settings` | `critica` | `.claude/settings.json`, hook validate-plan-write, scenario 9 | `infrastructure-orchestrator` | invariant runtime concreto |
+| Naming, header e gate section iniziale dei piani | `preserved` | `hook-or-settings` | `alta` | `.claude/rules/plans-format.md`, hook validate-plan-write | `infrastructure-orchestrator` | controllo locale post-write |
+| Divieto di mutazioni git fuori da una allowlist read-only | `preserved` | `hook-or-settings` | `alta` | `.claude/settings.json`, hook block-git-mutation, scenario 11 | `infrastructure-orchestrator` | blocco solo nel runtime Claude |
+| Git mutation blocking su varianti executable (git.exe, path completi) | `degraded` | `review-only` + platform controls | `media` | `.claude/CLAUDE.md` line 56, enforcement honesty section | `infrastructure-orchestrator` | path assoluti e alternative executables fuori scope hook |
+| Validazione piani su Write, Edit, MultiEdit | `degraded` | `hook-or-settings` | `media` | `.claude/settings.json` PostToolUse matcher, `.claude/CLAUDE.md` validation section | `infrastructure-orchestrator` | solo Write e rivalidato; Edit/MultiEdit restano repository discipline |
+| Runtime verifier valida invarianti prompt-contract | `degraded` | `review-only` + test scenario | `media` | `.claude/docs/validation-corpus.md`, verifier script | `infrastructure-orchestrator` | verifier controlla struttura; prompt-contract e test scenario richiedono validazione esterna |
+| Devil's advocate eseguiti come run indipendenti | `preserved` | `prompt-contract` | `alta` | allowlist e validation corpus | `implementation-orchestrator` | indipendenza critica dichiarata |
+| Built-in `Plan` ed `Explore` non sono authority del sistema | `preserved` | `prompt-contract` | `media` | `.claude/CLAUDE.md`, primary agent | `technical-text-developer` | uso fuori contratto |
+| Hiddenness forte dei 19 specialisti | `degraded` | `review-only` + launcher discipline | `alta` | launchers, mapping table | `implementation-orchestrator` | il runtime puo ancora esporre file-based agents |
+| Solo tre surface realmente visibili | `degraded` | `review-only` + launcher discipline | `media` | launchers, test manuale | `implementation-orchestrator` | dipende dalla UX del runtime |
+| Disponibilita di AskUserQuestion sui custom agent top-level | `go/no-go` | `native-tool` | `critica` | validazione manuale runtime | `implementation-orchestrator` | senza tool la fedelta cala su gate-first |
+| Distinzione tra metadata statici e disponibilita runtime dei tool | `preserved` | `prompt-contract` | `media` | `.claude/CLAUDE.md`, docs | `technical-text-developer` | nessun proxy statico per AskUserQuestion |

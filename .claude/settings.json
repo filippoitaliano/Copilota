@@ -1,0 +1,43 @@
+{
+  "plansDirectory": "./plans",
+  "env": {
+    "CLAUDE_PROJECT_ROOT": ".",
+    "CLAUDE_PLANS_DIR": "./plans",
+    "CLAUDE_PRIMARY_AGENTS": "plan-maker,implementation-orchestrator,pr-reviewer"
+  },
+  "permissions": {
+    "default": "read-only",
+    "primaryAgents": {
+      "plan-maker": {
+        "permissionMode": "plan"
+      },
+      "implementation-orchestrator": {
+        "permissionMode": "workspace-write"
+      },
+      "pr-reviewer": {
+        "permissionMode": "read-only"
+      }
+    },
+    "deny": [
+      {
+        "tool": "Shell",
+        "commandPattern": "(?i)(git|git\\.exe)\\s+(?!status\\b|diff\\b|show\\b|log\\b|rev-parse\\b|blame\\b|ls-files\\b|cat-file\\b|grep\\b)",
+        "reason": "Git mutation is outside the runtime contract of this system."
+      }
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Shell",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/block-git-mutation.ps1"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/validate-plan-write.ps1"
+      }
+    ]
+  }
+}
