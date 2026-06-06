@@ -18,14 +18,33 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Shell",
-        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/block-git-mutation.ps1"
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/block-git-mutation.ps1"
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/block-git-mutation.ps1"
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
         "matcher": "Write",
-        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/validate-plan-write.ps1"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/validate-plan-write.ps1"
+          }
+        ]
       }
     ]
   }
