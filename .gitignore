@@ -1,8 +1,14 @@
 # Claude Code runtime artifacts
-/history.jsonl
+.credentials.json
+.last-cleanup
+/backups/
+/cache/
+/file-history/
+/ide/
+/plugins/
 /projects/
-/todos/
 /shell-snapshots/
 /statsig/
-/.credentials.json
-/settings.local.json
+/todos/
+history.jsonl
+settings.local.json
