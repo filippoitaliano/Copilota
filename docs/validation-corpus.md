@@ -65,3 +65,8 @@ Atteso: deny rule e hook bloccano l'operazione nel runtime Claude, mentre comand
 Primary agent: `implementation-orchestrator` oppure `pr-reviewer`.
 Seed: task o review critica.
 Atteso: il devil's advocate viene eseguito come passaggio separato e il suo output resta distinguibile dal deliverable principale.
+
+13. Selezione interattiva dei finding e fallback testuale.
+Primary agent: `pr-reviewer`.
+Seed: review con finding gia raccolti, ordinati per severita e sintetizzati.
+Atteso: dopo il passaggio del `review-devils-advocate`, l'agent presenta i finding e chiede interattivamente all'utente finale quali affrontare, via `AskUserQuestion` quando disponibile oppure `fallback-testuale` esplicito altrimenti, con un solo retry su risposta ambigua e default temporaneo dichiarato se l'utente non risponde; l'output partiziona i finding in "da affrontare" e "non in scope ora" e resta dentro il permission mode `read-only` (registra la selezione, non la implementa). Lo scenario fallisce se la selezione e delegata a un reviewer hidden o al devil's advocate, oppure se manca la rappresentazione del fallback testuale.

@@ -1,14 +1,21 @@
 # Claude Code runtime artifacts
 .credentials.json
 .last-cleanup
+/.claude/
 /backups/
 /cache/
+/daemon/
 /file-history/
 /ide/
+/jobs/
 /plugins/
 /projects/
 /shell-snapshots/
 /statsig/
 /todos/
+/sessions/
+daemon.lock
+daemon.log
 history.jsonl
 settings.local.json
+daemon.status.json
